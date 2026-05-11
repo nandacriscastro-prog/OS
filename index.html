@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Sistema OS — TJMG</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:14px;background:#f5f5f5;color:#1a1a1a}
+.topbar{background:#1F3864;color:#fff;padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:15px;font-weight:500}
+.topbar span{font-size:12px;opacity:.7}
+.nav{background:#fff;border-bottom:1px solid #e0e0e0;padding:0 24px;display:flex;gap:0}
+.nav button{background:none;border:none;border-bottom:2px solid transparent;padding:12px 16px;font-size:13px;color:#666;cursor:pointer;margin-bottom:-1px}
+.nav button.on{color:#1F3864;border-bottom-color:#1F3864;font-weight:500}
+.main{padding:24px;max-width:1100px;margin:0 auto}
+.pg{display:none}.pg.on{display:block}
+.card{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:20px;margin-bottom:16px}
+.card-title{font-size:11px;font-weight:500;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
+.f{display:flex;flex-direction:column;gap:4px}
+.f label{font-size:11px;color:#666;font-weight:500;text-transform:uppercase;letter-spacing:.03em}
+.f input,.f select,.f textarea{width:100%;font-size:13px;padding:7px 10px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#1a1a1a}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:#1F3864}
+.f .ro{background:#f8f8f8;cursor:default;color:#444}
+.f textarea{height:72px;resize:vertical}
+.btn-p{background:#1F3864;color:#fff;border:none;padding:9px 20px;border-radius:6px;font-size:13px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.btn-p:hover{background:#2a4f8a}
+.btn-s{background:#fff;border:1px solid #ddd;padding:9px 16px;border-radius:6px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:#333}
+.btn-s:hover{background:#f5f5f5}
+.ab{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.infobox{padding:8px 12px;border-radius:6px;font-size:12px;margin-top:8px;line-height:1.5}
+.ib{background:#e8f0fe;color:#1a56db}
+.ig{background:#dcfce7;color:#15803d}
+.iw{background:#fef9c3;color:#a16207}
+.ir{background:#fee2e2;color:#b91c1c}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 8px;border-radius:20px;font-weight:500}
+.bg{background:#dcfce7;color:#15803d}
+.bw{background:#fef9c3;color:#a16207}
+.bb{background:#e8f0fe;color:#1a56db}
+.met{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.met-c{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:16px}
+.met-v{font-size:24px;font-weight:500;color:#1F3864}
+.met-l{font-size:12px;color:#888;margin-top:4px}
+table.ht{width:100%;border-collapse:collapse;font-size:12px}
+table.ht th{text-align:left;font-size:11px;font-weight:500;color:#888;padding:10px 12px;border-bottom:1px solid #e0e0e0;white-space:nowrap}
+table.ht td{padding:10px 12px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+table.ht tr:hover td{background:#f9f9f9}
+.empty{text-align:center;padding:40px;color:#888;font-size:13px}
+.eb{border:1px solid #e0e0e0;border-radius:8px;padding:16px;margin-bottom:12px}
+.tt{display:flex;gap:0;border:1px solid #e0e0e0;border-radius:6px;overflow:hidden;width:fit-content;margin-bottom:16px}
+.tt button{background:none;border:none;padding:7px 14px;font-size:12px;cursor:pointer;color:#666}
+.tt button.on{background:#1F3864;color:#fff;font-weight:500}
+.doc{border:1px solid #ccc;border-radius:6px;padding:20px;background:#fff;font-size:12px}
+.doc table{width:100%;border-collapse:collapse}
+.doc td{border:1px solid #ccc;padding:6px 10px;vertical-align:top;font-size:11px}
+.doc .lbl{font-weight:600;background:#f5f5f5;width:110px}
+.os-num{font-size:28px;font-weight:500;color:#1F3864}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:24px;right:24px;background:#1F3864;color:#fff;padding:10px 18px;border-radius:6px;font-size:13px;z-index:999;opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+@media(max-width:640px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}.met{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <h1>&#9670; Sistema de Ordens de Serviço — TJMG</h1>
+  <span id="user-label"></span>
+</div>
+
+<!-- LOGIN -->
+<div id="pg-login" style="display:flex;align-items:center;justify-content:center;min-height:calc(100vh - 52px)">
+  <div class="card" style="width:360px">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:16px;font-weight:500;color:#1F3864">Acesso ao Sistema</div>
+      <div style="font-size:12px;color:#888;margin-top:4px">TJMG — Ordens de Serviço</div>
+    </div>
+    <div class="f" style="margin-bottom:12px"><label>E-mail</label><input id="l-email" type="email" placeholder="seu@tjmg.jus.br"/></div>
+    <div class="f" style="margin-bottom:16px"><label>Senha</label><input id="l-senha" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()"/></div>
+    <button class="btn-p" style="width:100%;justify-content:center" onclick="login()" id="l-btn">Entrar</button>
+    <div id="l-err" style="display:none;margin-top:10px;font-size:12px;color:#b91c1c;text-align:center"></div>
+    <div style="margin-top:16px;border-top:1px solid #eee;padding-top:12px;font-size:11px;color:#888;text-align:center">
+      Para criar acesso, peça ao administrador.
+    </div>
+  </div>
+</div>
+
+<!-- SISTEMA -->
+<div id="sistema" style="display:none">
+<div class="nav">
+  <button class="on" onclick="nav('nova',this)">&#43; Nova OS</button>
+  <button onclick="nav('hist',this)">&#9776; Histórico</button>
+  <button onclick="nav('email',this)">&#9993; E-mails</button>
+  <button onclick="nav('cfg',this)">&#9881; Configurações</button>
+  <button onclick="logout()" style="margin-left:auto;color:#888">Sair</button>
+</div>
+
+<div class="main">
+
+<!-- NOVA OS -->
+<div id="pg-nova" class="pg on">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+    <div>
+      <div class="os-num">OS <span id="n-num">—</span></div>
+      <div style="font-size:12px;color:#888" id="n-data"></div>
+    </div>
+    <span class="badge bb">&#128274; Numeração automática</span>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Identificação</div>
+    <div class="g4" style="margin-bottom:12px">
+      <div class="f"><label>Empresa</label><input id="i-emp" placeholder="Nome da empresa"/></div>
+      <div class="f"><label>Contrato <small style="color:#2a9d5c">(auto)</small></label><input id="i-crt" class="ro" readonly/></div>
+      <div class="f"><label>Data</label><input id="i-dt" type="date"/></div>
+      <div class="f"><label>Polo <small style="color:#2a9d5c">(auto)</small></label><input id="i-polo" class="ro" readonly/></div>
+    </div>
+    <div class="g3" style="margin-bottom:12px">
+      <div class="f"><label>Comarca</label><select id="i-com"><option value="">Selecione a comarca...</option></select></div>
+      <div class="f"><label>Fórum <small style="color:#2a9d5c">(auto)</small></label><input id="i-forum" class="ro" readonly/></div>
+      <div class="f"><label>Telefone <small style="color:#2a9d5c">(auto)</small></label><input id="i-tel" class="ro" readonly/></div>
+    </div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="f"><label>Endereço <small style="color:#2a9d5c">(auto)</small></label><input id="i-end" class="ro" readonly/></div>
+      <div class="f"><label>Contato</label><input id="i-ctto" placeholder="Nome / telefone"/></div>
+    </div>
+    <div class="f" style="margin-bottom:8px">
+      <label>Serviço</label>
+      <select id="i-serv">
+        <option value="">Selecione...</option>
+        <option>Assistência Técnica no SISTEMA DE CFTV</option>
+        <option>Assistência Técnica no SISTEMA DE ALARME</option>
+        <option>Assistência Técnica no PORTAL DETECTOR DE METAIS</option>
+        <option>Assistência Técnica no SCANNER DE RAIO-X</option>
+        <option>Assistência Técnica no SISTEMA DE CONTROLE DE ACESSO</option>
+        <option>Instalação de equipamento de CFTV</option>
+        <option>Manutenção preventiva — CFTV</option>
+        <option>Manutenção preventiva — ALARME</option>
+        <option>Outro</option>
+      </select>
+    </div>
+    <div class="f"><label>Descrição complementar</label><input id="i-sdesc" placeholder="Detalhe se necessário"/></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Atendimento e SLA</div>
+    <div class="g3">
+      <div class="f"><label>Tipo</label>
+        <select id="i-tipo" onchange="onTipo()">
+          <option value="">Selecione...</option>
+          <option>Presencial Programado</option>
+          <option>Presencial Emergencial</option>
+        </select>
+      </div>
+      <div class="f"><label>Prioridade <small>(só emergencial)</small></label>
+        <select id="i-prio" disabled onchange="calcPrazo()">
+          <option value="">—</option>
+          <option>P0 - Urgente</option><option>P1 - Crítica</option>
+          <option>P2 - Alta</option><option>P3 - Média</option><option>Outras</option>
+        </select>
+      </div>
+      <div class="f"><label>Região <small style="color:#2a9d5c">(auto)</small></label><input id="i-reg" class="ro" readonly/></div>
+    </div>
+    <div id="prazo-info" class="infobox ib" style="margin-top:10px">Selecione comarca e tipo.</div>
+    <div id="pts-info" class="infobox iw" style="display:none;margin-top:6px"></div>
+    <div id="p0-alert" class="infobox ir" style="display:none;margin-top:6px">&#9888; P0 - Urgente é exclusivo do Colar Metropolitano.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Observações</div>
+    <div class="f"><textarea id="i-obs" placeholder="Descreva o problema..."></textarea></div>
+  </div>
+
+  <div class="ab">
+    <button class="btn-p" onclick="gerarOS()" id="btn-gerar">&#10003; Gerar OS</button>
+    <button class="btn-s" onclick="showPrev('os')">&#128065; Preview OS</button>
+    <button class="btn-s" onclick="showPrev('lib')">&#128100; Preview Lib. Acesso</button>
+    <button class="btn-s" onclick="limpar()">&#10227; Limpar</button>
+  </div>
+
+  <div id="prev-wrap" style="display:none;margin-top:20px">
+    <div class="tt">
+      <button id="ptab-os" class="on" onclick="swPrev('os')">Ordem de Serviço</button>
+      <button id="ptab-lib" onclick="swPrev('lib')">Lib. Acesso COM.</button>
+    </div>
+    <div id="prev-os"></div>
+    <div id="prev-lib" style="display:none"></div>
+  </div>
+</div>
+
+<!-- HISTÓRICO -->
+<div id="pg-hist" class="pg">
+  <div class="met">
+    <div class="met-c"><div class="met-v" id="h-tot">0</div><div class="met-l">Total de OS</div></div>
+    <div class="met-c"><div class="met-v" id="h-mes">0</div><div class="met-l">Este mês</div></div>
+    <div class="met-c"><div class="met-v" id="h-ult">—</div><div class="met-l">Última OS</div></div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div style="padding:12px 16px;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:13px;font-weight:500">Ordens de Serviço</span>
+      <input id="h-busca" placeholder="Buscar comarca, empresa, nº..." style="width:240px;font-size:12px;padding:6px 10px;border:1px solid #ddd;border-radius:6px" oninput="renderH()"/>
+    </div>
+    <div id="h-body" style="overflow-x:auto"></div>
+  </div>
+</div>
+
+<!-- E-MAILS -->
+<div id="pg-email" class="pg">
+  <div style="margin-bottom:16px;font-size:13px">
+    OS: <strong id="e-num">—</strong>
+    <span style="margin-left:10px;font-size:12px;color:#888" id="e-info"></span>
+  </div>
+  <div class="tt">
+    <button id="etab-os" class="on" onclick="swE('os')">Preview OS</button>
+    <button id="etab-lib" onclick="swE('lib')">Preview Lib. Acesso</button>
+    <button id="etab-mail" onclick="swE('mail')">Configurar E-mails</button>
+  </div>
+  <div id="e-pos"></div>
+  <div id="e-plib" style="display:none"></div>
+  <div id="e-pmail" style="display:none">
+    <div class="g2">
+      <div><div style="font-size:11px;font-weight:500;color:#888;text-transform:uppercase;margin-bottom:8px">E-mail 1 — OS → Empresa</div>
+        <div class="eb">
+          <div class="f" style="margin-bottom:8px"><label>Destinatário</label><input id="e-d1" type="email" placeholder="empresa@exemplo.com"/></div>
+          <div class="f" style="margin-bottom:8px"><label>Assunto</label><input id="e-s1"/></div>
+          <div class="f"><label>Corpo</label><textarea id="e-b1" style="height:150px"></textarea></div>
+        </div>
+      </div>
+      <div><div style="font-size:11px;font-weight:500;color:#888;text-transform:uppercase;margin-bottom:8px">E-mail 2 — Lib. Acesso → Comarca</div>
+        <div class="eb">
+          <div class="f" style="margin-bottom:8px"><label>Destinatário</label><input id="e-d2" type="email" placeholder="comarca@tjmg.jus.br"/></div>
+          <div class="f" style="margin-bottom:8px"><label>Assunto</label><input id="e-s2"/></div>
+          <div class="f"><label>Corpo</label><textarea id="e-b2" style="height:150px"></textarea></div>
+        </div>
+      </div>
+    </div>
+    <div class="ab">
+      <button class="btn-p" onclick="disparar()">&#9993; Disparar os dois e-mails simultaneamente</button>
+    </div>
+    <div id="e-ok" style="display:none;margin-top:12px;padding:10px 14px;background:#dcfce7;border-radius:6px;font-size:13px;color:#15803d">
+      &#10003; Os dois e-mails foram abertos prontos para envio.
+    </div>
+  </div>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div id="pg-cfg" class="pg">
+  <div class="card">
+    <div class="card-title">Numeração de OS</div>
+    <div class="g2">
+      <div class="f"><label>Próxima OS</label><input id="c-num" type="number" min="1"/></div>
+      <div class="f"><label>Prefixo (opcional)</label><input id="c-pfx" placeholder="ex: OS- ou vazio"/></div>
+    </div>
+    <div class="ab"><button class="btn-s" onclick="saveCfg()">&#128190; Salvar numeração</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Assinatura do Tribunal</div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="f"><label>Responsável</label><input id="c-resp"/></div>
+      <div class="f"><label>Matrícula</label><input id="c-mat"/></div>
+    </div>
+    <div class="f" style="margin-bottom:12px"><label>Setor</label><input id="c-set"/></div>
+    <div class="f"><label>Telefone</label><input id="c-tel"/></div>
+    <div class="ab"><button class="btn-s" onclick="saveCfg()">&#128190; Salvar assinatura</button></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Gerenciar usuários</div>
+    <div style="font-size:13px;color:#666;margin-bottom:12px">Para adicionar membros da equipe, acesse o painel do Supabase → Authentication → Users → Invite user.</div>
+    <a href="https://supabase.com/dashboard" target="_blank" class="btn-s" style="text-decoration:none">&#8599; Abrir painel Supabase</a>
+  </div>
+</div>
+
+</div><!-- main -->
+</div><!-- sistema -->
+
+<div id="toast" class="toast"></div>
+
+<script>
+const SB_URL='https://ylgyrltbrxmnjnihpxpi.supabase.co';
+const SB_KEY='sb_publishable_WWGYWW6mKypD4mX3zeF5Cg_5fMH_Iw7';
+let SESSION=null;
+let CFG_LOCAL={responsavel:'Gilselena Belizário Rigo',matricula:'TJ 85365',setor:'Equipe CFTV/alarme/Portal - Setor COMEP',telefone:'31 3237-7048'};
+
+const COLAR=['Barão de Cocais','Belo Vale','Bom Jesus do Amparo','Bonfim','Fortuna de Minas','Funilândia','Inhaúma','Itabirito','Itaúna','Moeda','Pará de Minas','Prudente de Morais','Santa Bárbara','São Gonçalo do Rio Abaixo','São José da Varginha','Sete Lagoas'];
+const TEC=[{n:'Flávio Fonseca de Souza',ci:'MG 14.755.468',cpf:'080.600.816-40'},{n:'George Lúcio Souza Vieira',ci:'MG 10.431.344',cpf:'014.541.606-24'},{n:'Glecion Louzada da Silva',ci:'MG 4.521.112',cpf:'603.279.106-82'},{n:'Joelmir Júlio Barbosa',ci:'MG 18.165.223',cpf:'117.847.546-84'},{n:'Marvin Roger da Silva Inocente',ci:'—',cpf:'104.264.106-45'},{n:'Renivaldo da Silva Prado',ci:'MG 17.840.388',cpf:'113.253.736-30'},{n:'Roger Daltrey Augusto',ci:'MG 11.994.969',cpf:'067.724.896-24'},{n:'Rogério Souza Gomes',ci:'MG 197.409',cpf:'809.599.466-91'},{n:'Wesley Roger Vesiane Lopes',ci:'MG 19.192.300',cpf:'110.967.596-83'}];
+const CM={"Abaeté":{"f":"Fórum Doutor Edgardo da Cunha","e":"Rua Frei Orlando, 404","t":"(37)3541-1797","p":"BELO HORIZONTE","c":"218/2023"},"Abre Campo":{"f":"Fórum Doutor Octávio de Paula","e":"Rua Dr. Olinto de Abreu, 7","t":"(31)3872-1177","p":"BELO HORIZONTE","c":"218/2023"},"Águas Formosas":{"f":"Fórum Manoel Viana","e":"Rua Deputado Castro Pires, 132","t":"(33)3611-1043","p":"ALMENARA","c":"216/2023"},"Aimorés":{"f":"Fórum Deputado Álvaro Sales","e":"Avenida Raul Soares, 456","t":"(33)3267-1938","p":"BELO HORIZONTE","c":"218/2023"},"Alfenas":{"f":"Fórum Milton Campos","e":"Praça Doutor Emílio da Silveira, 314","t":"(35)3292-5384","p":"POUSO ALEGRE","c":"217/2023"},"Almenara":{"f":"Fórum Doutor Chaquib Peixoto","e":"Rua Dr. Sabino Silva, 32","t":"(33)3721-1044","p":"ALMENARA","c":"216/2023"},"Alvinópolis":{"f":"Fórum Juiz Orlando de Souza","e":"Rua Monsenhor Bicalho, S/N","t":"(31)3855-1434","p":"BELO HORIZONTE","c":"218/2023"},"Andradas":{"f":"Fórum Dário Bráulio de Vilhena","e":"Rua da Saudade, 13","t":"(35)3731-4502","p":"POUSO ALEGRE","c":"217/2023"},"Araçuaí":{"f":"Fórum Desembargador Afonso","e":"Praça José Antônio Tanure, S/N","t":"(33)3731-1764","p":"ALMENARA","c":"216/2023"},"Araxá":{"f":"Fórum Doutor Mário Mourão Filho","e":"Rua Getúlio Vargas, 1207","t":"(34)3691-8400","p":"PATOS DE MINAS","c":"217/2023"},"Arcos":{"f":"Fórum Senador Magalhães Pinto","e":"Avenida Doutor Olinto Fonseca, 4","t":"(37)3351-3571","p":"PATOS DE MINAS","c":"217/2023"},"Barbacena":{"f":"Fórum Doutor Silviano Brandão","e":"Praça Presidente Antônio Carlos, S/N","t":"(32)3339-5800","p":"BELO HORIZONTE","c":"218/2023"},"Belo Horizonte":{"f":"Edifício Governador Milton Campos","e":"Avenida Augusto de Lima, 1549","t":"(31)3330-2000","p":"BELO HORIZONTE","c":"218/2023"},"Betim":{"f":"Fórum Desembargador Reuber Miranda","e":"Rua Benedito Valadares, 28","t":"(31)3532-8600","p":"BELO HORIZONTE","c":"218/2023"},"Bocaiúva":{"f":"Fórum Coronel Joaquim Resende","e":"Rua Benedito Valadares, 68","t":"(38)3251-1368","p":"MONTES CLAROS","c":"218/2023"},"Bom Despacho":{"f":"Fórum Doutor Lauro Cardoso","e":"Praça Deputado Luiz Pinheiro, S/N","t":"(37)3521-8700","p":"PATOS DE MINAS","c":"217/2023"},"Brumadinho":{"f":"Fórum Doutor Alfredo Machado","e":"Praça Titular da Costa Sampaio, 71","t":"(31)3571-1462","p":"BELO HORIZONTE","c":"218/2023"},"Caratinga":{"f":"Fórum Doutor José Maria Starting","e":"Rua Doutor Epaminondas, 233","t":"(33)3329-8700","p":"GOV. VALADARES","c":"216/2023"},"Congonhas":{"f":"Fórum Dr. José Vasconcelos","e":"Praça da Caixa, 100","t":"(31)3731-8700","p":"BELO HORIZONTE","c":"218/2023"},"Conselheiro Lafaiete":{"f":"Fórum Deputado Joaquim Batista Ferreira Carneiro","e":"Rua Camel de Carvalho, 189","t":"(31)3762-8700","p":"BELO HORIZONTE","c":"218/2023"},"Contagem":{"f":"Fórum Desembargador Hugo Bengtsson Júnior","e":"Avenida Coronel Pedro Lins, 607","t":"(31)3399-8500","p":"BELO HORIZONTE","c":"218/2023"},"Coronel Fabriciano":{"f":"Fórum Doutor Manuel Crisótomo Rilto","e":"Rua Abner Martins, 255","t":"(31)3846-8700","p":"GOV. VALADARES","c":"216/2023"},"Curvelo":{"f":"Fórum Doutor Artur Campos","e":"Praça Ourives Francisco, 140","t":"(38)3729-8700","p":"BELO HORIZONTE","c":"218/2023"},"Diamantina":{"f":"Fórum Ministro Gabriel Passos","e":"Rua Antônio Ribeiro Avelar, 178","t":"(38)3531-8700","p":"DIAMANTIANA","c":"218/2023"},"Divinópolis":{"f":"Fórum Ministro Cruzeiro Réllo","e":"Rua Mato Grosso, 1","t":"(37)3229-5800","p":"PATOS DE MINAS","c":"217/2023"},"Entre Rios de Minas":{"f":"Fórum Coronel Joaquim Resende","e":"Avenida Benedito Valadares, 171","t":"(31)3751-1502","p":"BELO HORIZONTE","c":"218/2023"},"Formiga":{"f":"Fórum Doutor Abílio Machado","e":"Rua Getúlio Vargas, 267","t":"(37)3329-8700","p":"PATOS DE MINAS","c":"217/2023"},"Frutal":{"f":"Fórum Doutor Milton Morais Junior","e":"Rua Abner Martins, 350","t":"(34)3421-8700","p":"UBERLÂNDIA","c":"217/2023"},"Governador Valadares":{"f":"Fórum Doutor Joaquim de Assis","e":"Praça do XX Aniversário, S/N","t":"(33)3279-5800","p":"GOV. VALADARES","c":"216/2023"},"Guaxupé":{"f":"Fórum Doutor Augusto Gonçalves","e":"Rua Heróico Mascarenhas, 70","t":"(35)3559-8700","p":"POUSO ALEGRE","c":"217/2023"},"Ibirité":{"f":"Fórum de Ibirité","e":"Rua Tele Santana, 412","t":"(31)3547-8700","p":"BELO HORIZONTE","c":"218/2023"},"Ipatinga":{"f":"Fórum Presidente Melo Viana","e":"Praça Getúlio Vargas, 60","t":"(31)3826-8700","p":"GOV. VALADARES","c":"216/2023"},"Itabira":{"f":"Fórum Doutor Sebastião José da Silva","e":"Rua Rebeca Soares, 50","t":"(31)3839-8700","p":"BELO HORIZONTE","c":"218/2023"},"Itajubá":{"f":"Fórum Juiz Manuel de Mello Machado","e":"Avenida Doutor Edwaldo Bertoldo Junior","t":"(35)3629-8700","p":"POUSO ALEGRE","c":"217/2023"},"Itaúna":{"f":"Fórum Juiz Otávio Resende dos Ribeiro","e":"Rua Floriano Peixoto, 11","t":"(37)3249-8700","p":"PATOS DE MINAS","c":"217/2023"},"Ituiutaba":{"f":"Fórum Juiz Henrique Novelo Chaves","e":"Rua Doutor Duarte Pimentel de Moura, 47","t":"(34)3261-8700","p":"UBERLÂNDIA","c":"217/2023"},"Jabuticatubas":{"f":"Fórum Doutor José Sérvulo Costa","e":"Avenida Benedito Valadares, 52","t":"(31)3683-1668","p":"BELO HORIZONTE","c":"218/2023"},"Jaíba":{"f":"Fórum de Jaíba","e":"Rua João Antônio de Oliveira, 400","t":"","p":"JANUÁRIA","c":"218/2023"},"Janaúba":{"f":"Fórum Bias Fortes","e":"Rua Dr. Antônio Mourão Guimarães, 764","t":"(38)3821-8700","p":"JANUÁRIA","c":"218/2023"},"Januária":{"f":"Fórum Doutor Aureliano Porto Gonçalves","e":"Praça Arthur Bernardes, 208","t":"(38)3621-1431","p":"JANUÁRIA","c":"218/2023"},"João Monlevade":{"f":"Fórum Milton Campos","e":"Rua Marie Teceire, 15","t":"(31)3854-8700","p":"BELO HORIZONTE","c":"218/2023"},"Juiz de Fora":{"f":"Fórum Benjamim Colucci","e":"Rua Halfeld, 1200","t":"(32)3239-5800","p":"JUIZ DE FORA","c":"216/2023"},"Lagoa Santa":{"f":"Fórum Desembargador Mário Mattei","e":"Rua Doutor Augusto Gonçalves, 10","t":"(31)3688-8700","p":"BELO HORIZONTE","c":"218/2023"},"Lavras":{"f":"Fórum Doutor Júlio Cesar de Vasconcelos","e":"Avenida Presidente Kennedy, 1161","t":"(35)3694-8700","p":"POUSO ALEGRE","c":"217/2023"},"Manhuaçu":{"f":"Fórum Doutor Ruben Miranda","e":"Rua Benedito Valadares, 274","t":"(33)3339-8700","p":"JUIZ DE FORA","c":"216/2023"},"Manga":{"f":"Fórum de Manga","e":"Praça Doutor Aníbal da Silva","t":"","p":"JANUÁRIA","c":"218/2023"},"Mariana":{"f":"Fórum Desembargador João Candido de Freitas","e":"Rua Dr. Rafael Bastos Pereira, 202","t":"(31)3557-8700","p":"BELO HORIZONTE","c":"218/2023"},"Mateus Leme":{"f":"Fórum João Evangelista Ursine","e":"Rua Melo Viana, 71","t":"(31)3536-8700","p":"BELO HORIZONTE","c":"218/2023"},"Montes Claros":{"f":"Fórum Gonçalves Chaves","e":"Rua Raimundo Penalva, 70","t":"(38)3229-1300","p":"MONTES CLAROS","c":"218/2023"},"Muriaé":{"f":"Fórum Desembargador Flávio Glenémore","e":"Rua Doutor João da Pena, 715","t":"(32)3722-8700","p":"JUIZ DE FORA","c":"216/2023"},"Nanuque":{"f":"Fórum Doutor Roy Godfreid de Vilhena","e":"Avenida Newton Gonçalves Pereira, 1295","t":"(33)3371-8700","p":"TEÓFILO OTONI","c":"216/2023"},"Nova Lima":{"f":"Fórum Doutor César Campos","e":"Rua X, 8","t":"(31)3542-8700","p":"BELO HORIZONTE","c":"218/2023"},"Oliveira":{"f":"Fórum de Oliveira","e":"Rua Princesa Isabel, 1","t":"(37)3331-8700","p":"PATOS DE MINAS","c":"217/2023"},"Pará de Minas":{"f":"Fórum Desembargador Pedro Nestor","e":"Praça Afonso Pena, 15","t":"(37)3231-8100","p":"PATOS DE MINAS","c":"217/2023"},"Passos":{"f":"Fórum Desembargador Mello Santiago","e":"Rua Doutor Alípio de Abreu Andrade, 85","t":"(35)3529-8700","p":"PASSOS","c":"217/2023"},"Patos de Minas":{"f":"Fórum Desembargador Pedro Naoum","e":"Rua do Comércio","t":"(34)3823-8700","p":"PATOS DE MINAS","c":"217/2023"},"Patrocínio":{"f":"Fórum de Comarca","e":"Praça Platão, 398","t":"(34)3839-8700","p":"PATOS DE MINAS","c":"217/2023"},"Pedro Leopoldo":{"f":"Fórum Desembargador Hugo Bengtsson Júnior","e":"Avenida Triadentes, 300","t":"(31)3660-8700","p":"BELO HORIZONTE","c":"218/2023"},"Poços de Caldas":{"f":"Fórum Doutor Euclydes Gonçalves Mendonça","e":"Avenida Triadentes, 300","t":"(35)3697-8700","p":"POUSO ALEGRE","c":"217/2023"},"Ponte Nova":{"f":"Fórum Desembargador Pedro Viana","e":"Rua Maria Angélica da Costa, 29","t":"(31)3817-8700","p":"BELO HORIZONTE","c":"218/2023"},"Pouso Alegre":{"f":"Fórum Desembargador Pedro Viana","e":"Rua Getúlio Vargas, 57","t":"(35)3449-8700","p":"POUSO ALEGRE","c":"217/2023"},"Ribeirão das Neves":{"f":"Fórum Doutor Reinaldo Antônio Coelho","e":"Rua Senador Levindo Coelho, 100","t":"(31)3624-8700","p":"BELO HORIZONTE","c":"218/2023"},"Sabará":{"f":"Fórum Desembargador Renato Azeredo","e":"Rua Padre Rolim, 16","t":"(31)3674-8700","p":"BELO HORIZONTE","c":"218/2023"},"Santa Luzia":{"f":"Fórum Desembargador Magalhães Drumond","e":"Rua Getúlio Vargas, 57","t":"(31)3641-8700","p":"BELO HORIZONTE","c":"218/2023"},"São João del-Rei":{"f":"Fórum Doutor Euclides Mendonça","e":"Avenida Presidente Juscelino, 775","t":"(32)3379-8700","p":"BELO HORIZONTE","c":"218/2023"},"São Lourenço":{"f":"Fórum Desembargador Pinto Coelho","e":"Rua Getúlio Vargas, 160","t":"(35)3332-8700","p":"POUSO ALEGRE","c":"217/2023"},"São Sebastião do Paraíso":{"f":"Fórum Paulo Viana","e":"Rua Eduardo Alves, 1","t":"(35)3539-8700","p":"PASSOS","c":"217/2023"},"Sete Lagoas":{"f":"Fórum Desembargador Décio Lara","e":"Avenida Décio Lara, S/N","t":"(31)3779-5800","p":"BELO HORIZONTE","c":"218/2023"},"Teófilo Otoni":{"f":"Fórum Desembargador Paulo Viana","e":"Rua Getúlio Vargas, 3","t":"(33)3529-8700","p":"TEÓFILO OTONI","c":"216/2023"},"Três Corações":{"f":"Fórum Doutor Eduardo Lins","e":"Rua Getúlio Vargas, S/N","t":"(35)3239-8700","p":"POUSO ALEGRE","c":"217/2023"},"Ubá":{"f":"Fórum Desembargador Flávio Glenémore","e":"Rua Deputado Fábio Elpídio, S/N","t":"(32)3531-8700","p":"JUIZ DE FORA","c":"216/2023"},"Uberaba":{"f":"Fórum Desembargador Mário Trindade","e":"Rua Heróico Mascarenhas do Sul, 70","t":"(34)3319-8700","p":"UBERLÂNDIA","c":"217/2023"},"Uberlândia":{"f":"Fórum Abelardo Penna","e":"Rua Goiás, 900","t":"(34)3239-5000","p":"UBERLÂNDIA","c":"217/2023"},"Unaí":{"f":"Fórum Desembargador Othon Sidou","e":"Rua Luiz Lopes de Macedo","t":"(38)3676-8700","p":"JANUÁRIA","c":"218/2023"},"Varginha":{"f":"Fórum Doutor Virgílio Melo Franco","e":"Avenida Cantídio Meireles, 209","t":"(35)3219-8700","p":"POUSO ALEGRE","c":"217/2023"},"Viçosa":{"f":"Fórum Doutor Luiz Meira","e":"Rua Luiz Lopes, 1","t":"(31)3891-8700","p":"JUIZ DE FORA","c":"216/2023"}};
+
+async function sbFetch(path,opts={}){
+  const res=await fetch(SB_URL+path,{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+(SESSION?.access_token||SB_KEY),'Content-Type':'application/json','Prefer':'return=representation',...(opts.headers||{})},...opts});
+  if(!res.ok){const t=await res.text();throw new Error(t);}
+  const txt=await res.text();return txt?JSON.parse(txt):null;
+}
+
+async function login(){
+  const email=document.getElementById('l-email').value.trim();
+  const senha=document.getElementById('l-senha').value;
+  const btn=document.getElementById('l-btn');
+  const err=document.getElementById('l-err');
+  err.style.display='none';
+  btn.innerHTML='<span class="spinner"></span> Entrando...';btn.disabled=true;
+  try{
+    const res=await fetch(SB_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:senha})});
+    const data=await res.json();
+    if(data.error||!data.access_token)throw new Error(data.error_description||data.message||'Credenciais inválidas');
+    SESSION=data;
+    document.getElementById('user-label').textContent=email;
+    document.getElementById('pg-login').style.display='none';
+    document.getElementById('sistema').style.display='block';
+    buildSelect();
+    await loadNum();
+    await loadCfg();
+    renderH();
+    document.getElementById('n-data').textContent=new Date().toLocaleDateString('pt-BR');
+    document.getElementById('i-dt').value=new Date().toISOString().split('T')[0];
+  }catch(e){
+    err.textContent=e.message;err.style.display='block';
+  }finally{btn.innerHTML='Entrar';btn.disabled=false;}
+}
+
+function logout(){SESSION=null;document.getElementById('pg-login').style.display='flex';document.getElementById('sistema').style.display='none';}
+
+async function loadNum(){
+  try{
+    const rows=await sbFetch('/rest/v1/numeracao?id=eq.1&select=proximo,prefixo');
+    if(rows&&rows[0]){document.getElementById('n-num').textContent=(rows[0].prefixo||'')+rows[0].proximo;CFG_LOCAL.prefixo=rows[0].prefixo||'';}
+  }catch(e){console.error(e);}
+}
+
+async function getNextNum(){
+  const rows=await sbFetch('/rest/v1/numeracao?id=eq.1&select=proximo,prefixo');
+  const cur=rows[0];
+  const num=(cur.prefixo||'')+cur.proximo;
+  await sbFetch('/rest/v1/numeracao?id=eq.1',{method:'PATCH',body:JSON.stringify({proximo:cur.proximo+1})});
+  document.getElementById('n-num').textContent=(cur.prefixo||'')+(cur.proximo+1);
+  return num;
+}
+
+async function loadCfg(){
+  try{
+    const rows=await sbFetch('/rest/v1/configuracoes?id=eq.1');
+    if(rows&&rows[0]){
+      CFG_LOCAL={responsavel:rows[0].responsavel||'Gilselena Belizário Rigo',matricula:rows[0].matricula||'TJ 85365',setor:rows[0].setor||'Equipe CFTV/alarme/Portal',telefone:rows[0].telefone||'31 3237-7048'};
+      document.getElementById('c-resp').value=CFG_LOCAL.responsavel;
+      document.getElementById('c-mat').value=CFG_LOCAL.matricula;
+      document.getElementById('c-set').value=CFG_LOCAL.setor;
+      document.getElementById('c-tel').value=CFG_LOCAL.telefone;
+    }
+    const num=await sbFetch('/rest/v1/numeracao?id=eq.1&select=proximo,prefixo');
+    if(num&&num[0]){document.getElementById('c-num').value=num[0].proximo;document.getElementById('c-pfx').value=num[0].prefixo||'';}
+  }catch(e){console.error(e);}
+}
+
+async function saveCfg(){
+  try{
+    await sbFetch('/rest/v1/configuracoes?id=eq.1',{method:'PATCH',body:JSON.stringify({responsavel:document.getElementById('c-resp').value,matricula:document.getElementById('c-mat').value,setor:document.getElementById('c-set').value,telefone:document.getElementById('c-tel').value})});
+    await sbFetch('/rest/v1/numeracao?id=eq.1',{method:'PATCH',body:JSON.stringify({proximo:parseInt(document.getElementById('c-num').value)||1,prefixo:document.getElementById('c-pfx').value||''})});
+    CFG_LOCAL={responsavel:document.getElementById('c-resp').value,matricula:document.getElementById('c-mat').value,setor:document.getElementById('c-set').value,telefone:document.getElementById('c-tel').value};
+    await loadNum();
+    toast('Configurações salvas!');
+  }catch(e){toast('Erro: '+e.message);}
+}
+
+function buildSelect(){
+  const s=document.getElementById('i-com');
+  s.innerHTML='<option value="">Selecione a comarca...</option>';
+  Object.keys(CM).sort().forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;s.appendChild(o);});
+  s.onchange=onComarca;
+}
+
+function nav(p,b){
+  document.querySelectorAll('.pg').forEach(e=>e.classList.remove('on'));
+  document.querySelectorAll('.nav button').forEach(e=>e.classList.remove('on'));
+  document.getElementById('pg-'+p).classList.add('on');b.classList.add('on');
+  if(p==='hist')renderH();
+  if(p==='cfg')loadCfg();
+}
+
+function v(id){return document.getElementById(id).value;}
+function sv(id,val){document.getElementById(id).value=val;}
+
+function onComarca(){
+  const k=v('i-com'),d=CM[k]||{};
+  sv('i-forum',d.f||'');sv('i-end',d.e||'');sv('i-tel',d.t||'');sv('i-crt',d.c||'');sv('i-polo',d.p||'');
+  sv('i-reg',k?(COLAR.includes(k)?'Colar Metropolitano':'RMBH / Demais Cidades'):'');
+  calcPrazo();
+}
+function onTipo(){
+  const t=v('i-tipo'),p=document.getElementById('i-prio');
+  p.disabled=t!=='Presencial Emergencial';if(t!=='Presencial Emergencial')p.value='';calcPrazo();
+}
+function isColar(){return v('i-reg')==='Colar Metropolitano';}
+function calcPrazo(){
+  const t=v('i-tipo'),c=v('i-com'),p=v('i-prio');
+  const pi=document.getElementById('prazo-info'),pt=document.getElementById('pts-info'),p0=document.getElementById('p0-alert');
+  p0.style.display='none';pt.style.display='none';
+  if(!t||!c){pi.textContent='Selecione comarca e tipo.';pi.className='infobox ib';return;}
+  const col=isColar();
+  if(t==='Presencial Emergencial'){
+    pi.className='infobox iw';
+    pi.innerHTML=col?'<strong>Emergencial — Colar Metropolitano:</strong> prazo de 2 dias úteis.':'<strong>Emergencial — RMBH / Demais Cidades:</strong> prazo de 5 dias úteis.';
+    if(p==='P0 - Urgente'&&!col){p0.style.display='block';return;}
+    if(p){const M={'P0 - Urgente':'5 pts/dia útil','P1 - Crítica':col?'3 pts/2 dias úteis':'3 pts/5 dias úteis','P2 - Alta':col?'2 pts/2 dias úteis':'2 pts/5 dias úteis','P3 - Média':col?'1 pt/2 dias úteis':'1 pt/5 dias úteis','Outras':col?'1 pt/5 dias':'1 pt/10 dias'};pt.style.display='block';pt.innerHTML='<strong>Pontuação por atraso:</strong> '+M[p];}
+  }else{
+    pi.className='infobox ig';
+    pi.innerHTML=col?'<strong>Programado — Colar:</strong> prazo 10 dias corridos. 2 pts/5 dias.':'<strong>Programado — RMBH/Demais:</strong> prazo 30 dias corridos. 2 pts/10 dias.';
+  }
+}
+
+function coleta(){
+  const sv2=v('i-serv'),sd=v('i-sdesc');
+  return{comarca:v('i-com'),forum:v('i-forum'),end:v('i-end'),tel:v('i-tel'),ctto:v('i-ctto'),emp:v('i-emp'),crt:v('i-crt'),data:v('i-dt')?new Date(v('i-dt')+'T12:00').toLocaleDateString('pt-BR'):'',data_iso:v('i-dt'),polo:v('i-polo'),tipo:v('i-tipo'),prio:v('i-prio'),reg:v('i-reg'),serv:sd||(sv2!=='Outro'?sv2:''),obs:v('i-obs')};
+}
+
+function td(x){return`border:1px solid #ccc;padding:6px 10px;${x||''}`}
+function mkOS(d,num){
+  return`<div class="doc"><div style="text-align:center;margin-bottom:12px"><strong style="font-size:13px">Tribunal de Justiça do Estado de Minas Gerais</strong><br><span style="font-size:11px;color:#666">Diretoria Executiva de Engenharia e Gestão Predial — Gerência de Adaptações e Sistemas Prediais</span></div>
+<table><tr><td style="${td('font-weight:600;width:100px;font-size:11px')}">EMPRESA</td><td style="${td('font-size:11px')}">${d.emp||'—'}</td><td style="${td('font-weight:600;width:80px;font-size:11px')}">CONTRATO</td><td style="${td('font-size:11px')}">${d.crt||'—'}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">COMARCA</td><td style="${td('font-size:11px')}">${d.comarca||'—'}</td><td style="${td('font-weight:600;font-size:11px')}">Nº O.S.</td><td style="${td('font-weight:600;font-size:11px')}">${num}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">EDIFÍCIO</td><td style="${td('font-size:11px')}">${d.forum||'—'}</td><td style="${td('font-weight:600;font-size:11px')}">DATA</td><td style="${td('font-size:11px')}">${d.data||'—'}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">POLO</td><td style="${td('font-size:11px')}">${d.polo||'—'}</td><td style="${td('font-weight:600;font-size:11px')}">TELEFONE</td><td style="${td('font-size:11px')}">${d.tel||'—'}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">ENDEREÇO</td><td colspan="3" style="${td('font-size:11px')}">${d.end||'—'}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">CONTATO</td><td colspan="3" style="${td('font-size:11px')}">${d.ctto||'—'}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">SERVIÇO</td><td colspan="3" style="${td('font-size:11px')}">${d.serv||'—'}</td></tr></table>
+<table style="margin-top:4px"><tr><td style="${td('font-weight:600;text-align:center;width:33%;font-size:11px')}">TIPO ATENDIMENTO</td><td style="${td('font-weight:600;text-align:center;width:33%;font-size:11px')}">PRAZO</td><td style="${td('font-weight:600;text-align:center;font-size:11px')}">GARANTIA</td></tr>
+<tr><td style="${td('text-align:center;font-size:11px')}">${d.tipo||'—'}${d.prio?'<br><small>'+d.prio+'</small>':''}</td><td style="${td('text-align:center;font-size:11px')}">${document.getElementById('prazo-info').innerText}</td><td style="${td('text-align:center;font-size:11px')}">03(três) meses contado da data de conclusão</td></tr></table>
+<table style="margin-top:4px"><tr><td style="${td('font-weight:600;width:100px;font-size:11px')}">OBSERVAÇÕES</td><td style="${td('font-size:11px')}">${d.obs||'—'}</td></tr></table>
+<table style="margin-top:20px"><tr><td style="${td('text-align:center;height:60px;width:50%;font-size:11px')}">Nome e assinatura do representante</td><td style="${td('text-align:center;height:60px;font-size:11px')}">${CFG_LOCAL.responsavel} — ${CFG_LOCAL.matricula}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">DATA</td><td style="${td('font-size:11px')}">DATA: ${d.data||'—'}</td></tr></table></div>`;
+}
+function mkLib(d,num){
+  const rows=TEC.map((t,i)=>`<tr style="background:${i%2?'#f9f9f9':'#fff'}"><td style="${td('font-size:11px')}">${t.n}</td><td style="${td('text-align:center;font-size:11px')}">${t.ci}</td><td style="${td('text-align:center;font-size:11px')}">${t.cpf}</td></tr>`).join('');
+  return`<div class="doc"><div style="text-align:center;margin-bottom:12px"><strong style="font-size:13px">Tribunal de Justiça do Estado de Minas Gerais</strong><br><span style="font-size:11px;color:#666">Diretoria Executiva de Engenharia e Gestão Predial — LIBERAÇÃO DE ACESSO À COMARCA</span></div>
+<table><tr><td style="${td('font-weight:600;width:100px;font-size:11px')}">EMPRESA</td><td style="${td('font-size:11px')}">${d.emp||'—'}</td><td style="${td('font-weight:600;width:80px;font-size:11px')}">CONTRATO</td><td style="${td('font-size:11px')}">${d.crt||'—'}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">COMARCA</td><td style="${td('font-size:11px')}">${d.comarca||'—'}</td><td style="${td('font-weight:600;font-size:11px')}">Nº O.S.</td><td style="${td('font-weight:600;font-size:11px')}">${num}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">EDIFÍCIO</td><td style="${td('font-size:11px')}">${d.forum||'—'}</td><td style="${td('font-weight:600;font-size:11px')}">DATA</td><td style="${td('font-size:11px')}">${d.data||'—'}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">ENDEREÇO</td><td colspan="3" style="${td('font-size:11px')}">${d.end||'—'}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">SERVIÇO</td><td colspan="3" style="${td('font-size:11px')}">${d.serv||'—'}</td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">OBSERVAÇÕES</td><td colspan="3" style="${td('font-size:11px')}">${d.obs||'—'}</td></tr></table>
+<table style="margin-top:16px"><tr><td colspan="3" style="${td('font-weight:600;background:#1F3864;color:#fff;text-align:center;font-size:11px')}">TÉCNICOS AUTORIZADOS — MANUTENÇÃO</td></tr>
+<tr><td style="${td('font-weight:600;background:#f0f0f0;font-size:11px')}">COLABORADOR</td><td style="${td('font-weight:600;background:#f0f0f0;text-align:center;width:130px;font-size:11px')}">CI</td><td style="${td('font-weight:600;background:#f0f0f0;text-align:center;width:130px;font-size:11px')}">CPF</td></tr>
+${rows}</table>
+<table style="margin-top:20px"><tr><td style="${td('text-align:center;height:60px;width:50%;font-size:11px')}">Nome e assinatura do representante</td><td style="${td('text-align:center;height:60px;font-size:11px')}">${CFG_LOCAL.responsavel} — ${CFG_LOCAL.matricula}<br><small>${CFG_LOCAL.setor}</small></td></tr>
+<tr><td style="${td('font-weight:600;font-size:11px')}">DATA</td><td style="${td('font-size:11px')}">DATA: ${d.data||'—'}</td></tr></table></div>`;
+}
+
+function showPrev(tab){
+  const d=coleta(),c=CFG_LOCAL;
+  const rows=await sbFetch('/rest/v1/numeracao?id=eq.1&select=proximo,prefixo').catch(()=>[{proximo:1,prefixo:''}]);
+  const num=(rows[0]?.prefixo||'')+(rows[0]?.proximo||1);
+  document.getElementById('prev-os').innerHTML=mkOS(d,num);
+  document.getElementById('prev-lib').innerHTML=mkLib(d,num);
+  document.getElementById('prev-wrap').style.display='block';
+  swPrev(tab);
+}
+function swPrev(t){
+  document.getElementById('prev-os').style.display=t==='os'?'block':'none';
+  document.getElementById('prev-lib').style.display=t==='lib'?'block':'none';
+  document.getElementById('ptab-os').className=t==='os'?'on':'';
+  document.getElementById('ptab-lib').className=t==='lib'?'on':'';
+}
+function swE(t){
+  ['os','lib','mail'].forEach(x=>{
+    document.getElementById('e-p'+x).style.display=t===x?'block':'none';
+    document.getElementById('etab-'+x).className=t===x?'on':'';
+  });
+}
+
+async function gerarOS(){
+  const d=coleta();
+  if(!d.comarca||!d.emp||!d.serv){alert('Preencha: Empresa, Comarca e Serviço.');return;}
+  const btn=document.getElementById('btn-gerar');
+  btn.innerHTML='<span class="spinner"></span> Salvando...';btn.disabled=true;
+  try{
+    const num=await getNextNum();
+    await sbFetch('/rest/v1/ordens_servico',{method:'POST',body:JSON.stringify({numero:num,empresa:d.emp,contrato:d.crt,data_os:d.data_iso||null,comarca:d.comarca,forum:d.forum,endereco:d.end,telefone:d.tel,polo:d.polo,contato:d.ctto,servico:d.serv,tipo:d.tipo,prioridade:d.prio,regiao:d.reg,observacoes:d.obs,email_enviado:false,criado_por:SESSION?.user?.email||''})});
+    prepEmail({...d,num});
+    toast('OS '+num+' gerada com sucesso!');
+    document.querySelectorAll('.nav button')[1].click();
+    document.getElementById('pg-email').classList.add('on');
+    document.getElementById('pg-nova').classList.remove('on');
+  }catch(e){alert('Erro ao salvar: '+e.message);}
+  finally{btn.innerHTML='&#10003; Gerar OS';btn.disabled=false;}
+}
+
+function prepEmail(os){
+  document.getElementById('e-num').textContent=os.num;
+  document.getElementById('e-info').textContent=os.comarca+' — '+os.emp;
+  sv('e-s1',`OS ${os.num} — ${os.serv} — ${os.comarca}`);
+  sv('e-s2',`Liberação de Acesso — OS ${os.num} — ${os.comarca}`);
+  sv('e-b1',`Prezados,\n\nEncaminhamos a Ordem de Serviço nº ${os.num}.\n\nEmpresa: ${os.emp}\nContrato: ${os.crt}\nComarca: ${os.comarca} — ${os.forum}\nEndereço: ${os.end}\nServiço: ${os.serv}\nData: ${os.data}\nTipo: ${os.tipo}${os.prio?' — '+os.prio:''}\n\nObservações: ${os.obs||'—'}\n\nAtenciosamente,\n${CFG_LOCAL.responsavel} — ${CFG_LOCAL.matricula}\n${CFG_LOCAL.setor}\nTel: ${CFG_LOCAL.telefone}`);
+  sv('e-b2',`Prezados,\n\nSolicitamos liberação de acesso para equipe técnica da empresa ${os.emp} (Contrato ${os.crt}) referente à OS ${os.num}.\n\nComarca: ${os.comarca} — ${os.forum}\nEndereço: ${os.end} | Tel: ${os.tel||'—'}\nServiço: ${os.serv}\nData: ${os.data}\nObservações: ${os.obs||'—'}\n\nTécnicos autorizados: listados abaixo\nHorário: 8h–18h\n\nAtenciosamente,\n${CFG_LOCAL.responsavel} — ${CFG_LOCAL.matricula}\n${CFG_LOCAL.setor}\nTel: ${CFG_LOCAL.telefone}`);
+  document.getElementById('e-pos').innerHTML=mkOS(os,os.num);
+  document.getElementById('e-plib').innerHTML=mkLib(os,os.num);
+  document.getElementById('e-pmail').style.display='none';
+  document.getElementById('e-pos').style.display='block';
+  document.getElementById('e-plib').style.display='none';
+  ['os','lib','mail'].forEach(x=>document.getElementById('etab-'+x).className=x==='os'?'on':'');
+  document.getElementById('e-ok').style.display='none';
+}
+
+async function disparar(){
+  const d1=v('e-d1'),d2=v('e-d2');
+  if(!d1&&!d2){alert('Preencha ao menos um destinatário.');return;}
+  if(d1)window.open(`mailto:${d1}?subject=${encodeURIComponent(v('e-s1'))}&body=${encodeURIComponent(v('e-b1'))}`,'_blank');
+  setTimeout(()=>{if(d2)window.open(`mailto:${d2}?subject=${encodeURIComponent(v('e-s2'))}&body=${encodeURIComponent(v('e-b2'))}`,'_blank');},400);
+  const num=document.getElementById('e-num').textContent;
+  try{await sbFetch('/rest/v1/ordens_servico?numero=eq.'+encodeURIComponent(num),{method:'PATCH',body:JSON.stringify({email_enviado:true})});}catch(e){}
+  document.getElementById('e-ok').style.display='block';
+  toast('E-mails abertos!');
+}
+
+let HIST_CACHE=[];
+async function renderH(){
+  const body=document.getElementById('h-body');
+  body.innerHTML='<div class="empty">Carregando...</div>';
+  try{
+    const rows=await sbFetch('/rest/v1/ordens_servico?select=*&order=criado_em.desc&limit=200');
+    HIST_CACHE=rows||[];
+    const q=(document.getElementById('h-busca')?.value||'').toLowerCase();
+    const fil=q?HIST_CACHE.filter(o=>[o.comarca,o.empresa,o.numero,o.servico].some(x=>(x||'').toLowerCase().includes(q))):HIST_CACHE;
+    const hoje=new Date();
+    const mes=HIST_CACHE.filter(o=>{if(!o.criado_em)return false;const d=new Date(o.criado_em);return d.getMonth()===hoje.getMonth()&&d.getFullYear()===hoje.getFullYear();}).length;
+    document.getElementById('h-tot').textContent=HIST_CACHE.length;
+    document.getElementById('h-mes').textContent=mes;
+    document.getElementById('h-ult').textContent=HIST_CACHE.length?HIST_CACHE[0].numero:'—';
+    if(!fil.length){body.innerHTML='<div class="empty">Nenhuma OS encontrada.</div>';return;}
+    body.innerHTML=`<table class="ht"><thead><tr><th>Nº OS</th><th>Data</th><th>Comarca</th><th>Empresa</th><th>Tipo</th><th>E-mail</th><th></th></tr></thead><tbody>${fil.map(o=>`<tr><td><strong>${o.numero}</strong></td><td>${o.data_os?new Date(o.data_os+'T12:00').toLocaleDateString('pt-BR'):'—'}</td><td>${o.comarca||'—'}</td><td>${o.empresa||'—'}</td><td style="font-size:11px">${o.tipo||'—'}${o.prioridade?'<br>'+o.prioridade:''}</td><td>${o.email_enviado?'<span class="badge bg">&#10003; Enviado</span>':'<span class="badge bw">&#9202; Pendente</span>'}</td><td><button class="btn-s" style="font-size:11px;padding:4px 8px" onclick="reabrirEmail('${o.numero}')">&#9993;</button></td></tr>`).join('')}</tbody></table>`;
+  }catch(e){body.innerHTML='<div class="empty">Erro ao carregar: '+e.message+'</div>';}
+}
+
+function reabrirEmail(num){
+  const os=HIST_CACHE.find(o=>o.numero===num);
+  if(!os)return;
+  const d={comarca:os.comarca,forum:os.forum,end:os.endereco,tel:os.telefone,ctto:os.contato,emp:os.empresa,crt:os.contrato,data:os.data_os?new Date(os.data_os+'T12:00').toLocaleDateString('pt-BR'):'',polo:os.polo,tipo:os.tipo,prio:os.prioridade,reg:os.regiao,serv:os.servico,obs:os.observacoes,num};
+  prepEmail(d);
+  document.querySelectorAll('.nav button')[2].click();
+  document.getElementById('pg-email').classList.add('on');
+  document.getElementById('pg-hist').classList.remove('on');
+}
+
+function limpar(){
+  ['i-com','i-forum','i-end','i-tel','i-crt','i-polo','i-reg','i-ctto','i-emp','i-obs','i-sdesc'].forEach(id=>sv(id,''));
+  sv('i-tipo','');sv('i-prio','');document.getElementById('i-prio').disabled=true;sv('i-serv','');
+  document.getElementById('prazo-info').textContent='Selecione comarca e tipo.';
+  document.getElementById('prazo-info').className='infobox ib';
+  document.getElementById('pts-info').style.display='none';
+  document.getElementById('p0-alert').style.display='none';
+  document.getElementById('prev-wrap').style.display='none';
+  sv('i-dt',new Date().toISOString().split('T')[0]);
+}
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+async function showPrev(tab){
+  const d=coleta();
+  const rows=await sbFetch('/rest/v1/numeracao?id=eq.1&select=proximo,prefixo').catch(()=>[{proximo:1,prefixo:''}]);
+  const num=(rows[0]?.prefixo||'')+(rows[0]?.proximo||1);
+  document.getElementById('prev-os').innerHTML=mkOS(d,num);
+  document.getElementById('prev-lib').innerHTML=mkLib(d,num);
+  document.getElementById('prev-wrap').style.display='block';
+  swPrev(tab);
+}
+</script>
+</body>
+</html>
